@@ -1,0 +1,6 @@
+shiny
+posit-sdk>=0.9.0
+snowflake-connector-python
+pandas
+plotly
+shinywidgets
