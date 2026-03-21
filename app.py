@@ -16,46 +16,50 @@ from posit import connect
 from shiny import App, Inputs, Outputs, Session, reactive, render, ui
 from shinywidgets import output_widget, render_widget
 
-MASCOT_SVG = """
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="56" height="56">
-  <!-- Claude Code cat mascot (light blue) -->
-  <g fill="#6CB4EE">
-    <!-- Ears -->
-    <polygon points="20,35 30,8 42,32"/>
-    <polygon points="80,35 70,8 58,32"/>
-    <!-- Head -->
-    <ellipse cx="50" cy="48" rx="30" ry="25"/>
-    <!-- Body -->
-    <ellipse cx="50" cy="82" rx="22" ry="18"/>
-  </g>
-  <!-- Inner ears -->
-  <g fill="#A8D4F5">
-    <polygon points="25,33 32,14 39,31"/>
-    <polygon points="75,33 68,14 61,31"/>
-  </g>
-  <!-- Eyes -->
-  <g fill="#1a1a2e">
-    <ellipse cx="38" cy="44" rx="5" ry="5.5"/>
-    <ellipse cx="62" cy="44" rx="5" ry="5.5"/>
-  </g>
+CLAWD_SVG = """
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="56" height="56">
+  <!-- Clawd - Claude Code mascot (light blue) -->
+  <!-- Tail curling from behind -->
+  <path d="M88,90 Q105,85 108,70 Q110,58 100,55 Q95,54 93,58"
+        fill="none" stroke="#6CB4EE" stroke-width="5" stroke-linecap="round"/>
+  <!-- Body (sitting pose) -->
+  <ellipse cx="60" cy="88" rx="25" ry="22" fill="#6CB4EE"/>
+  <!-- Front paws -->
+  <ellipse cx="45" cy="105" rx="8" ry="5" fill="#5AA0DD"/>
+  <ellipse cx="75" cy="105" rx="8" ry="5" fill="#5AA0DD"/>
+  <!-- Head -->
+  <circle cx="60" cy="50" r="28" fill="#6CB4EE"/>
+  <!-- Ears (outer) -->
+  <polygon points="38,30 28,4 48,22" fill="#6CB4EE"/>
+  <polygon points="82,30 92,4 72,22" fill="#6CB4EE"/>
+  <!-- Ears (inner) -->
+  <polygon points="39,27 32,10 47,23" fill="#A8D4F5"/>
+  <polygon points="81,27 88,10 73,23" fill="#A8D4F5"/>
+  <!-- Eyes (large, friendly) -->
+  <ellipse cx="48" cy="47" rx="7" ry="8" fill="white"/>
+  <ellipse cx="72" cy="47" rx="7" ry="8" fill="white"/>
+  <ellipse cx="49" cy="48" rx="4.5" ry="5.5" fill="#1a1a2e"/>
+  <ellipse cx="73" cy="48" rx="4.5" ry="5.5" fill="#1a1a2e"/>
   <!-- Eye shine -->
-  <g fill="white">
-    <circle cx="40" cy="42" r="1.8"/>
-    <circle cx="64" cy="42" r="1.8"/>
-  </g>
+  <circle cx="51" cy="45" r="2" fill="white"/>
+  <circle cx="75" cy="45" r="2" fill="white"/>
   <!-- Nose -->
-  <polygon points="50,51 47,55 53,55" fill="#4A90C4"/>
+  <ellipse cx="60" cy="57" rx="3.5" ry="2.5" fill="#4A90C4"/>
   <!-- Mouth -->
-  <path d="M47,55 Q50,59 53,55" fill="none" stroke="#4A90C4" stroke-width="1.2"/>
+  <path d="M56,60 Q60,65 64,60" fill="none" stroke="#4A90C4" stroke-width="1.2"
+        stroke-linecap="round"/>
   <!-- Whiskers -->
-  <g stroke="#4A90C4" stroke-width="0.8" fill="none">
-    <line x1="14" y1="48" x2="35" y2="52"/>
-    <line x1="14" y1="54" x2="35" y2="55"/>
-    <line x1="86" y1="48" x2="65" y2="52"/>
-    <line x1="86" y1="54" x2="65" y2="55"/>
+  <g stroke="#4A90C4" stroke-width="0.8" stroke-linecap="round">
+    <line x1="18" y1="50" x2="42" y2="55"/>
+    <line x1="20" y1="58" x2="42" y2="58"/>
+    <line x1="18" y1="66" x2="42" y2="61"/>
+    <line x1="102" y1="50" x2="78" y2="55"/>
+    <line x1="100" y1="58" x2="78" y2="58"/>
+    <line x1="102" y1="66" x2="78" y2="61"/>
   </g>
-  <!-- Terminal cursor on body -->
-  <text x="39" y="86" font-family="monospace" font-size="14" fill="#1a1a2e">&gt;_</text>
+  <!-- Terminal prompt on chest -->
+  <text x="48" y="93" font-family="monospace" font-size="13"
+        font-weight="bold" fill="white">&gt;_</text>
 </svg>
 """
 
@@ -80,8 +84,6 @@ app_ui = ui.page_sidebar(
             selected="Declining",
         ),
         ui.input_action_button("load_data", "Load Data", class_="btn-primary w-100"),
-        ui.hr(),
-        ui.output_text("auth_status"),
         width=260,
     ),
     ui.tags.style(
@@ -109,7 +111,7 @@ app_ui = ui.page_sidebar(
         """
     ),
     ui.div(
-        ui.HTML(MASCOT_SVG),
+        ui.HTML(CLAWD_SVG),
         ui.div(
             ui.h2("Job Market Trends: The AI Effect"),
             ui.p(
@@ -130,51 +132,49 @@ def server(i: Inputs, o: Outputs, session: Session):
     @reactive.effect
     @reactive.event(i.load_data)
     def fetch_data():
-        session_token = session.http_conn.headers.get(
-            "Posit-Connect-User-Session-Token"
-        )
-        if not session_token:
-            ui.notification_show(
-                "No session token found. Deploy this app on Posit Connect.",
-                type="error",
-            )
-            return
-
-        client = connect.Client()
-        credentials = client.oauth.get_credentials(session_token)
-        access_token = credentials["access_token"]
-
-        conn = snowflake.connector.connect(
-            account=os.environ["SNOWFLAKE_ACCOUNT"],
-            token=access_token,
-            authenticator="oauth",
-            warehouse=os.environ.get("SNOWFLAKE_WAREHOUSE", "DEFAULT_WH"),
-            database="DEMOS",
-            schema="PUBLIC",
-        )
         try:
-            df = pd.read_sql(
-                "SELECT occupation_name, category, year, employment_k "
-                "FROM SARAH_DATA "
-                "ORDER BY category, occupation_name, year",
-                conn,
+            session_token = session.http_conn.headers.get(
+                "Posit-Connect-User-Session-Token"
             )
-            df.columns = df.columns.str.lower()
-            data.set(df)
-            ui.notification_show(
-                f"Loaded {len(df)} rows from Snowflake", type="message"
-            )
-        finally:
-            conn.close()
+            if not session_token:
+                ui.notification_show(
+                    "No session token found. Deploy this app on Posit Connect.",
+                    type="error",
+                )
+                return
 
-    @render.text
-    def auth_status():
-        token = session.http_conn.headers.get(
-            "Posit-Connect-User-Session-Token"
-        )
-        if token:
-            return f"Session token: {token[:16]}..."
-        return "No session token (not on Connect)"
+            client = connect.Client()
+            credentials = client.oauth.get_credentials(session_token)
+            access_token = credentials["access_token"]
+
+            conn = snowflake.connector.connect(
+                account=os.environ["SNOWFLAKE_ACCOUNT"],
+                token=access_token,
+                authenticator="oauth",
+                warehouse=os.environ.get("SNOWFLAKE_WAREHOUSE", "DEFAULT_WH"),
+                database="DEMOS",
+                schema="PUBLIC",
+            )
+            try:
+                df = pd.read_sql(
+                    "SELECT occupation_name, category, year, employment_k "
+                    "FROM SARAH_DATA "
+                    "ORDER BY category, occupation_name, year",
+                    conn,
+                )
+                df.columns = df.columns.str.lower()
+                data.set(df)
+                ui.notification_show(
+                    f"Loaded {len(df)} rows from Snowflake", type="message"
+                )
+            finally:
+                conn.close()
+        except Exception as e:
+            ui.notification_show(
+                f"Error loading data: {type(e).__name__}: {e}",
+                type="error",
+                duration=10,
+            )
 
     @render_widget
     def trend_chart():
