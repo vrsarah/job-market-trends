@@ -123,7 +123,10 @@ def server(i: Inputs, o: Outputs, session: Session):
                 return
 
             client = connect.Client()
-            credentials = client.oauth.get_credentials(session_token)
+            credentials = client.oauth.get_credentials(
+                session_token,
+                audience="019d0da6-0566-a2d8-ce68-a8bb3d3d66fc",
+            )
             access_token = credentials["access_token"]
 
             conn = snowflake.connector.connect(
