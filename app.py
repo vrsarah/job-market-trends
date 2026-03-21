@@ -17,49 +17,28 @@ from shiny import App, Inputs, Outputs, Session, reactive, render, ui
 from shinywidgets import output_widget, render_widget
 
 CLAWD_SVG = """
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="56" height="56">
-  <!-- Clawd - Claude Code mascot (light blue) -->
-  <!-- Tail curling from behind -->
-  <path d="M88,90 Q105,85 108,70 Q110,58 100,55 Q95,54 93,58"
-        fill="none" stroke="#6CB4EE" stroke-width="5" stroke-linecap="round"/>
-  <!-- Body (sitting pose) -->
-  <ellipse cx="60" cy="88" rx="25" ry="22" fill="#6CB4EE"/>
-  <!-- Front paws -->
-  <ellipse cx="45" cy="105" rx="8" ry="5" fill="#5AA0DD"/>
-  <ellipse cx="75" cy="105" rx="8" ry="5" fill="#5AA0DD"/>
-  <!-- Head -->
-  <circle cx="60" cy="50" r="28" fill="#6CB4EE"/>
-  <!-- Ears (outer) -->
-  <polygon points="38,30 28,4 48,22" fill="#6CB4EE"/>
-  <polygon points="82,30 92,4 72,22" fill="#6CB4EE"/>
-  <!-- Ears (inner) -->
-  <polygon points="39,27 32,10 47,23" fill="#A8D4F5"/>
-  <polygon points="81,27 88,10 73,23" fill="#A8D4F5"/>
-  <!-- Eyes (large, friendly) -->
-  <ellipse cx="48" cy="47" rx="7" ry="8" fill="white"/>
-  <ellipse cx="72" cy="47" rx="7" ry="8" fill="white"/>
-  <ellipse cx="49" cy="48" rx="4.5" ry="5.5" fill="#1a1a2e"/>
-  <ellipse cx="73" cy="48" rx="4.5" ry="5.5" fill="#1a1a2e"/>
-  <!-- Eye shine -->
-  <circle cx="51" cy="45" r="2" fill="white"/>
-  <circle cx="75" cy="45" r="2" fill="white"/>
-  <!-- Nose -->
-  <ellipse cx="60" cy="57" rx="3.5" ry="2.5" fill="#4A90C4"/>
-  <!-- Mouth -->
-  <path d="M56,60 Q60,65 64,60" fill="none" stroke="#4A90C4" stroke-width="1.2"
-        stroke-linecap="round"/>
-  <!-- Whiskers -->
-  <g stroke="#4A90C4" stroke-width="0.8" stroke-linecap="round">
-    <line x1="18" y1="50" x2="42" y2="55"/>
-    <line x1="20" y1="58" x2="42" y2="58"/>
-    <line x1="18" y1="66" x2="42" y2="61"/>
-    <line x1="102" y1="50" x2="78" y2="55"/>
-    <line x1="100" y1="58" x2="78" y2="58"/>
-    <line x1="102" y1="66" x2="78" y2="61"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 16" width="56" height="50"
+     shape-rendering="crispEdges">
+  <!-- Clawd - Claude Code pixel mascot (light blue) -->
+  <g fill="#6CB4EE">
+    <!-- Ears -->
+    <rect x="2" y="0" width="2" height="3"/>
+    <rect x="14" y="0" width="2" height="3"/>
+    <!-- Head/body block -->
+    <rect x="1" y="3" width="16" height="9"/>
   </g>
-  <!-- Terminal prompt on chest -->
-  <text x="48" y="93" font-family="monospace" font-size="13"
-        font-weight="bold" fill="white">&gt;_</text>
+  <!-- Eyes -->
+  <rect x="5" y="5" width="2" height="2" fill="#1a1a2e"/>
+  <rect x="11" y="5" width="2" height="2" fill="#1a1a2e"/>
+  <!-- Mouth -->
+  <rect x="6" y="9" width="6" height="2" fill="#1a1a2e"/>
+  <!-- Legs -->
+  <g fill="#6CB4EE">
+    <rect x="3" y="12" width="2" height="3"/>
+    <rect x="7" y="12" width="2" height="3"/>
+    <rect x="9" y="12" width="2" height="3"/>
+    <rect x="13" y="12" width="2" height="3"/>
+  </g>
 </svg>
 """
 
