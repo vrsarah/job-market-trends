@@ -66,7 +66,7 @@ app_ui = ui.page_sidebar(
     ),
     ui.div(
         ui.div(
-            ui.h2("Job Market Trends"),
+            ui.h2("🪄 Job Market Trends"),
             ui.p(
                 "US employment data (2000-2025) via Snowflake OAuth integration",
                 class_="subtitle",
