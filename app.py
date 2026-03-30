@@ -16,31 +16,6 @@ from posit import connect
 from shiny import App, Inputs, Outputs, Session, reactive, render, ui
 from shinywidgets import output_widget, render_widget
 
-CLAWD_SVG = """
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 16" width="56" height="50"
-     shape-rendering="crispEdges">
-  <!-- Clawd - Claude Code pixel mascot (light blue) -->
-  <g fill="#6CB4EE">
-    <!-- Ears -->
-    <rect x="2" y="0" width="2" height="3"/>
-    <rect x="14" y="0" width="2" height="3"/>
-    <!-- Head/body block -->
-    <rect x="1" y="3" width="16" height="9"/>
-  </g>
-  <!-- Eyes -->
-  <rect x="5" y="5" width="2" height="2" fill="#1a1a2e"/>
-  <rect x="11" y="5" width="2" height="2" fill="#1a1a2e"/>
-  <!-- Mouth -->
-  <rect x="6" y="9" width="6" height="2" fill="#1a1a2e"/>
-  <!-- Legs -->
-  <g fill="#6CB4EE">
-    <rect x="3" y="12" width="2" height="3"/>
-    <rect x="7" y="12" width="2" height="3"/>
-    <rect x="9" y="12" width="2" height="3"/>
-    <rect x="13" y="12" width="2" height="3"/>
-  </g>
-</svg>
-"""
 
 CATEGORY_LABELS = {
     "Declining": "DECLINING",
@@ -90,9 +65,8 @@ app_ui = ui.page_sidebar(
         """
     ),
     ui.div(
-        ui.HTML(CLAWD_SVG),
         ui.div(
-            ui.h2("Job Market Trends: The AI Effect"),
+            ui.h2("Job Market Trends"),
             ui.p(
                 "US employment data (2000-2025) via Snowflake OAuth integration",
                 class_="subtitle",
@@ -123,10 +97,7 @@ def server(i: Inputs, o: Outputs, session: Session):
                 return
 
             client = connect.Client()
-            credentials = client.oauth.get_credentials(
-                session_token,
-                audience="019d0da6-0566-a2d8-ce68-a8bb3d3d66fc",
-            )
+            credentials = client.oauth.get_credentials(session_token)
             access_token = credentials["access_token"]
 
             conn = snowflake.connector.connect(
